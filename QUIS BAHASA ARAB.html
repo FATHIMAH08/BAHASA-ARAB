@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>Latihan Menyusun Kalimat Bahasa Arab</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Arial', sans-serif;
+      background-color: #004d26; /* hijau tua */
+      direction: rtl;
+    }
+
+    header {
+      background-color: #001f4d; /* biru dongker */
+      color: white;
+      text-align: center;
+      padding: 10px 0;
+      height: 1.75cm;
+      line-height: 1.25;
+    }
+
+    .container {
+      display: flex;
+      height: calc(100vh - 1.75cm);
+    }
+
+    nav {
+      width: 8cm;
+      background-color: #a8e6a1; /* hijau muda */
+      padding: 15px;
+      box-sizing: border-box;
+      overflow-y: auto;
+      direction: ltr; /* agar navigator tetap dari atas ke bawah kiri ke kanan */
+    }
+
+    nav button {
+      display: block;
+      width: 100%;
+      margin: 5px 0;
+      padding: 10px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+      text-align: left;
+      font-size: 16px;
+      border-radius: 5px;
+    }
+
+    nav button:hover {
+      background-color: #0056b3;
+    }
+
+    main {
+      flex-grow: 1;
+      background-color: #a8e6a1; /* hijau muda */
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .word-container {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .word {
+      background-color: #fff;
+      border: 1px solid #ccc;
+      padding: 10px 15px;
+      border-radius: 8px;
+      cursor: grab;
+      font-size: 24px;
+      user-select: none;
+    }
+
+    .drop-area {
+      min-height: 60px;
+      border: 2px dashed #333;
+      background-color: #eaffea;
+      padding: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .buttons {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .buttons button {
+      padding: 10px 20px;
+      margin: 5px;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+      cursor: pointer;
+      color: white;
+    }
+
+    #checkBtn { background-color: green; }
+    #resetBtn { background-color: red; }
+    #shuffleBtn { background-color: blue; }
+
+    #feedback {
+      text-align: center;
+      font-size: 20px;
+      margin-top: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div><b>LATIHAN MENYUSUN KALIMAT BAHASA ARAB</b></div>
+    <div>Disusun oleh: Fathimah Azzahra, S.Pd, M.Pd</div>
+  </header>
+
+  <div class="container">
+    <nav id="navigator"></nav>
+    <main>
+      <h2 id="soal-title" style="text-align:center;"></h2>
+      <div class="word-container" id="wordContainer"></div>
+      <div class="drop-area" id="dropArea"></div>
+      <div class="buttons">
+        <button id="shuffleBtn">Acak</button>
+        <button id="resetBtn">Reset</button>
+        <button id="checkBtn">Hasil</button>
+      </div>
+      <div id="feedback"></div>
+    </main>
+  </div>
+
+  <script>
+    const soalList = [
+      ["أَنَا","أُحِبُّ","ٱلْمَدْرَسَةَ"],
+      ["هُوَ","يَكْتُبُ","ٱلدَّرْسَ"],
+      ["نَحْنُ","نَذْهَبُ","إِلَى","ٱلْمَسْجِدِ"],
+      ["هِيَ","تَقْرَأُ","ٱلْكِتَابَ"],
+      ["ٱلطَّالِبُ","يَجْلِسُ","فِي","ٱلْفَصْلِ"],
+      ["ٱلْمُعَلِّمُ","يُشْرِحُ","ٱلدَّرْسَ"],
+      ["أَنَا","آكُلُ","ٱلتُّفَّاحَ"],
+      ["أَنْتَ","تَشْرَبُ","ٱلْمَاءَ"],
+      ["هُمْ","يَلْعَبُونَ","فِي","ٱلْحَدِيقَةِ"],
+      ["نَحْنُ","نَكْتُبُ","ٱلْوَاجِبَ"]
+    ];
+
+    let currentIndex = 0;
+    let shuffledWords = [];
+    let droppedWords = [];
+
+    const navigator = document.getElementById('navigator');
+    const wordContainer = document.getElementById('wordContainer');
+    const dropArea = document.getElementById('dropArea');
+    const soalTitle = document.getElementById('soal-title');
+    const feedback = document.getElementById('feedback');
+
+    // Buat navigator
+    soalList.forEach((_, i) => {
+      const btn = document.createElement('button');
+      btn.textContent = "Soal Nomor " + (i + 1);
+      btn.onclick = () => loadQuestion(i);
+      navigator.appendChild(btn);
+    });
+
+    // Fungsi acak array
+    function shuffle(array) {
+      return array.sort(() => Math.random() - 0.5);
+    }
+
+    // Load soal
+    function loadQuestion(index) {
+      currentIndex = index;
+      soalTitle.textContent = "Soal Nomor " + (index + 1);
+      feedback.textContent = "";
+      droppedWords = [];
+      shuffledWords = shuffle([...soalList[index]]);
+      renderWords();
+      dropArea.innerHTML = "";
+    }
+
+    function renderWords() {
+      wordContainer.innerHTML = "";
+      shuffledWords.forEach((word, i) => {
+        const div = document.createElement('div');
+        div.textContent = word;
+        div.className = "word";
+        div.draggable = true;
+        div.ondragstart = (e) => {
+          e.dataTransfer.setData('text', word);
+          e.target.style.opacity = '0.5';
+        };
+        div.ondragend = (e) => {
+          e.target.style.opacity = '1';
+        };
+        wordContainer.appendChild(div);
+      });
+    }
+
+    // Drop area events
+    dropArea.ondragover = (e) => e.preventDefault();
+    dropArea.ondrop = (e) => {
+      e.preventDefault();
+      const word = e.dataTransfer.getData('text');
+      if (!word) return;
+      droppedWords.push(word);
+      const span = document.createElement('span');
+      span.textContent = word;
+      span.className = "word";
+      dropArea.appendChild(span);
+      // Hapus kata dari area atas
+      shuffledWords = shuffledWords.filter(w => w !== word);
+      renderWords();
+    };
+
+    // Tombol acak
+    document.getElementById('shuffleBtn').onclick = () => {
+      shuffledWords = shuffle([...soalList[currentIndex]]);
+      renderWords();
+      dropArea.innerHTML = "";
+      droppedWords = [];
+      feedback.textContent = "";
+    };
+
+    // Tombol reset
+    document.getElementById('resetBtn').onclick = () => {
+      loadQuestion(currentIndex);
+    };
+
+    // Tombol hasil
+    document.getElementById('checkBtn').onclick = () => {
+      const correct = soalList[currentIndex];
+      if (JSON.stringify(droppedWords) === JSON.stringify(correct)) {
+        feedback.textContent = "🌟 Hebat… Jawaban Anda benar!";
+        feedback.style.color = "green";
+      } else {
+        feedback.textContent = "😔 Maaf… Jawaban Anda salah, Ayo semangat ulangi lagi!";
+        feedback.style.color = "red";
+      }
+    };
+
+    // Load pertama
+    loadQuestion(0);
+  </script>
+</body>
+</html>
